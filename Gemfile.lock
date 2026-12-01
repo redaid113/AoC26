@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    openssl (3.3.2)
+    priority_queue_cxx (0.3.7)
+
+PLATFORMS
+  arm64-darwin-23
+  ruby
+
+DEPENDENCIES
+  openssl (~> 3.3.1)
+  priority_queue_cxx (~> 0.3.6)
+
+BUNDLED WITH
+   2.5.15
