@@ -8,56 +8,29 @@ module Day4
     end
 
     def min_instruction(barcode)
-      options = fill_in_blanks(barcode)
-      m = options.map{|o| min_repeat(o)}.min
-      m
-    end
-
-    def min_repeat(barcode)
       (1..barcode.length).each do |i|
-        slices = barcode.each_slice(i).to_a
+        slices = barcode.each_slice(i).to_a.uniq
+   
         last = slices.pop
-        next unless slices.uniq.length == 1
-        
-        return i if slices[0].join("").start_with?(last.join("")) 
+
+        return i if slices.length == 0
+        next if slices.reject{|s| s.include?("?")}.length > 1
+
+        slices << last+slices.first[last.length..]
+
+        return i if slices.combination(2).all?{|a, b| same?(a, b)}
       end
+      
       barcode.length
     end
 
-    def fill_in_blanks(barcode)
-      return [barcode] unless barcode.include?("?")
-
-      colours = contained_colours(barcode)
-      
-      codes = []
-      queue = [barcode]
-      while queue.length > 0 do
-        cur = queue.shift
-        if !cur.include?("?")
-          codes << cur
-          next
-        end
-
-        i = cur.index("?")
-        f = cur[...i]
-        b = cur[i+1..]
-
-        colours.each{|c| queue << (f + [c] + b).compact}
-      
+    def same?(r, p)
+      r.each.with_index do |c, i|
+        next if p[i] == "?" || c == "?"
+        return false unless c == p[i]
       end
 
-      codes
-    end
-
-    def contained_colours(barcode)
-      options = barcode.reject{|c| c=="?"}.uniq
-      return ["r"] if options.length == 0
-      
-      options
-    end
-
-    def parse_input
-      # Your code here
+      true
     end
   end
 end
