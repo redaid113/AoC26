@@ -1,19 +1,16 @@
 require_relative "../utils/part"
-require 'matrix'
+require_relative "../utils/gauss_jordan"
 
 module Day7
   class Part2 < Part
     def call
-      result = []
+      pivots = GaussJordan.call(matrix: @matrix, rhs: @vector)
 
-      m = Matrix.rows(@matrix)
-      v = Vector.elements(@vector)
-      solution = m.lup.solve(v)
-      puts solution
+      col = id("X")
+      row, rhs = pivots[col]
+      x, y = rhs.map { |v| v.denominator == 1 ? v.to_i : v }
 
-      result = solution[id("X")]
-
-      puts "Result: #{result}"
+      puts "Result: #{x},#{y}"
     end
 
     def parse_input
@@ -85,12 +82,7 @@ module Day7
           @vector << [0, 0]
         end
       end
-
-      print @matrix
-      print @vector
     end
-
- 
 
     def id(k)
       @keys.index(k) 

@@ -3,7 +3,6 @@ require_relative "../utils/part"
 module Day7
   class Part1 < Part
     def call
-      return
       result = where_is("SHOVEL").join(",")
       puts "Result: #{result}"
     end
