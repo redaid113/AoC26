@@ -13,20 +13,25 @@ module Day9
       "J" => 13
     }
     DIR = {:up => [-1, 0], :down => [1, 0], :left => [0, -1], :right  => [0, 1]}
+    INVERSE = {:up => :down, :down => :up, :left => :right, :right => :left}
     CAN_GO = {
-      "." => nil,
+      "." => [:up, :down, :left, :right],
       "#" => [],
       "|" => [:up, :down],
       "-" => [:left, :right],
       "F" => [:down, :right],
-      "7" => [:left,  :down],
+      "7" => [:down, :left],
       "L" => [:up, :right],
-      "J" => [:left, :up]
+      "J" => [:up, :left]
     }
 
 
     def call
       fix
+
+      puts possible(0, 1)
+      num_to_letter
+      display
       result = score
       puts "Result: #{result}"
     end
@@ -36,15 +41,26 @@ module Day9
 
       @grid.each.with_index do |r, y| 
         r.each.with_index do |c, x| 
-          queue << [y, x] if @grid[y][x] == nil
+          queue << [y, x] unless @grid[y][x].length == 0
         end
       end
 
       while queue.length > 0
         r, c = queue.shift
-        next unless value?(r, c, ".")
+        next unless in_bounds?(r, c)
+        p = possible(r, c)
 
-        # queue += [[r + 1, c], [r - 1, c], [r, c - 1], [r, c + 1]] if fix_simple(r, c)
+        if p.length < @grid[r][c].length 
+          puts "-----"
+          puts "#{r}, #{c}"
+          print   @grid[r][c]
+          puts
+          print p
+          puts
+          puts
+          @grid[r][c] = p
+          queue += [[r + 1, c], [r - 1, c], [r, c - 1], [r, c + 1]]
+        end
       end
 
     end
@@ -56,54 +72,18 @@ module Day9
     end
 
     def possible(r, c)
-      
-    end
-
-    def left_connect?(r, c)
-      values?(r, c - 1, ["-", "F", "L"])
-    end
-
-    def right_connect?(r, c)
-      values?(r, c + 1, ["-", "7", "J"])
-    end
-
-    def top_connect?(r, c)
-      values?(r - 1, c, ["|", "F", "7"]) 
-    end
-
-    def bottom_connect?(r, c)
-      values?(r + 1, c, ["|", "L", "J"])
-    end
-
-    def bottom_blocked?(r, c)
-      blocked?(r + 1, c, ["-", "F", "7", "#"])
-    end
-
-    def top_blocked?(r, c)
-      blocked?(r - 1, c, ["-", "L", "J", "#"])
-    end
-
-    def right_blocked?(r, c)
-      blocked?(r, c + 1, ["|", "F", "L", "#"])
-    end
-
-    def left_blocked?(r, c)
-      blocked?(r, c - 1, ["|", "7", "J", "#"])
-    end
-
-    def blocked?(r, c, values)
-      return true unless in_bounds?(r, c)
-      values.any?{|v| value?(r, c, v)}
-    end
-
-    def set(r, c, v)
-      @grid[r][c] = v if value?(r, c, ".")
+      DIR.filter{|d, (dr, dc)| include?(r + dr, c + dc, INVERSE[d])}.keys
     end
 
     def in_bounds?(r, c)
       r >= 0 && c >= 0 && r < @h && c < @w
     end
       
+    def include?(r, c, d)
+      return false unless in_bounds?(r, c) 
+      @grid[r][c].include?(d)
+    end
+
     def values?(r, c, vs)
       vs.any?{|v| value?(r, c, v)}
     end
@@ -122,6 +102,15 @@ module Day9
         end
       end
       total
+    end
+
+    def num_to_letter
+      go_can = CAN_GO.invert
+      @grid.each.with_index do |r, y| 
+        r.each.with_index do |c, x| 
+          @grid[y][x] = go_can[c] || "."
+        end
+      end
     end
 
     def display
