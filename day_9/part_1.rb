@@ -2,6 +2,29 @@ require_relative "../utils/part"
 
 module Day9
   class Part1 < Part
+    COST = {
+      "." => 0,
+      "#" => 0,
+      "|" => 2,
+      "-" => 3,
+      "F" => 5,
+      "7" => 7, 
+      "L" => 11,
+      "J" => 13
+    }
+    DIR = {:up => [-1, 0], :down => [1, 0], :left => [0, -1], :right  => [0, 1]}
+    CAN_GO = {
+      "." => nil,
+      "#" => [],
+      "|" => [:up, :down],
+      "-" => [:left, :right],
+      "F" => [:down, :right],
+      "7" => [:left,  :down],
+      "L" => [:up, :right],
+      "J" => [:left, :up]
+    }
+
+
     def call
       fix
       result = score
@@ -13,7 +36,7 @@ module Day9
 
       @grid.each.with_index do |r, y| 
         r.each.with_index do |c, x| 
-          queue << [y, x]
+          queue << [y, x] if @grid[y][x] == nil
         end
       end
 
@@ -21,7 +44,7 @@ module Day9
         r, c = queue.shift
         next unless value?(r, c, ".")
 
-        queue += [[r + 1, c], [r - 1, c], [r, c - 1], [r, c + 1]] if fix_simple(r, c)
+        # queue += [[r + 1, c], [r - 1, c], [r, c - 1], [r, c + 1]] if fix_simple(r, c)
       end
 
     end
@@ -33,33 +56,7 @@ module Day9
     end
 
     def possible(r, c)
-      arr = []
-
-      if !bottom_blocked?(r, c) && !right_blocked?(r, c) && !left_connect?(r, c) && !top_connect?(r, c)
-        arr << "F"
-      end
       
-      if !top_blocked?(r, c) && !right_blocked?(r, c) && !left_connect?(r, c) && !bottom_connect?(r, c)
-        arr << "L"
-      end
-      
-      if !bottom_blocked?(r, c) && !left_blocked?(r, c) && !right_connect?(r, c) && !top_connect?(r, c)
-        arr << "7"
-      end
-      
-      if !top_blocked?(r, c) && !left_blocked?(r, c) && !right_connect?(r, c) && !bottom_connect?(r, c)
-        arr << "J"
-      end
-      
-      if !left_blocked?(r, c) && !right_blocked?(r, c) && !bottom_connect?(r, c) && !top_connect?(r, c)
-        arr << "-"
-      end 
-      
-      if !bottom_blocked?(r, c) && !top_blocked?(r, c) && !left_connect?(r, c) && !right_connect?(r, c)
-        arr << "|"
-      end
-
-      arr
     end
 
     def left_connect?(r, c)
@@ -127,18 +124,6 @@ module Day9
       total
     end
 
-
-    COST = {
-      "." => 0,
-      "#" => 0,
-      "|" => 2,
-      "-" => 3,
-      "F" => 5,
-      "7" => 7, 
-      "L" => 11,
-      "J" => 13
-    }
-
     def display
       puts
       @grid.each do |row|
@@ -151,7 +136,7 @@ module Day9
     end
 
     def parse_input
-      @grid = @file_lines.map{|line| line.chars}
+      @grid = @file_lines.map{|line| line.chars.map{|c| CAN_GO[c]} }
       @h = @grid.length
       @w = @grid[0].length
     end
