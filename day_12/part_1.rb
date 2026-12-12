@@ -1,4 +1,5 @@
 require_relative "../utils/part"
+require 'fc'
 require  "set"
 # For each simple map figure out the simple was though
 
@@ -33,12 +34,14 @@ module Day12
 
       grid = @rooms[id].recursive
       start = @doors[tdir]
-      queue = [[start, tdir, 0]]
+      queue = FastContainers::PriorityQueue.new(:min)
+      queue.push([start, tdir], 0)
       seen = Set.new
 
       paths = []
-      while queue.length > 0 
-        cur, dir, dist = queue.shift
+      while queue.size > 0
+        dist = queue.top_key.to_i
+        cur, dir = queue.pop
 
    
         next if seen.include?([cur, dir])
@@ -62,7 +65,7 @@ module Day12
             next
           end
 
-          queue << [ncur, ndir, ndist]
+          queue.push([ncur, ndir], ndist)
         end
          
 
