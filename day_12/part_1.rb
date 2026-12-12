@@ -25,7 +25,7 @@ module Day12
       return @paths[[id, dir, depth]] if @paths.has_key?([id,  dir, depth])
 
       ps = _paths(id, dir, depth)
-      @paths ||= {}
+      @paths[[id, dir, depth]] = ps
       ps
     end
 
@@ -44,8 +44,8 @@ module Day12
         cur, dir = queue.pop
 
    
-        next if seen.include?([cur, dir])
-        seen << [cur, dir]
+        next if seen.include?(cur)
+        seen << cur
         next unless in_bounds?(cur)
         cur_paths = paths(grid[cur[0]][cur[1]], dir, depth -1)
     
@@ -82,7 +82,7 @@ module Day12
     end
 
     def mundane_bfs(m, start, id)
-      paths = []
+      paths = [Path.new(id, id, 0)]
       queue = [[start, 0]]
       seen = Set.new
 
